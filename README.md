@@ -1,6 +1,6 @@
 # Financial Markets Research Portfolio
 
-**Algorithmic trading · Market microstructure · Energy forecasting · Portfolio modelling · Derivatives and risk**
+**Algorithmic trading · Market microstructure · Energy asset optimisation & forecasting · Portfolio modelling · Derivatives and risk**
 
 [![Python](https://img.shields.io/badge/Python-Research%20%26%20Trading-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![TensorFlow](https://img.shields.io/badge/TensorFlow-Probabilistic%20ML-FF6F00?logo=tensorflow&logoColor=white)](https://www.tensorflow.org/)
@@ -17,13 +17,14 @@ Previously, I supported the **UniCredit Government Bonds Trading Desk**, develop
 
 ## Repository map
 
-This repository contains **18 top-level project folders**. Some are complete standalone projects; others are successive versions, coursework implementations or archived development trees. Every folder is listed below rather than presenting iterative copies as unrelated achievements.
+This repository contains **21 top-level project folders**. Some are complete standalone projects; others are successive versions, coursework implementations or archived development trees. Every folder is listed below rather than presenting iterative copies as unrelated achievements.
 
 | Area | Projects |
 |---|---|
 | **Algorithmic trading and microstructure** | [Hawkes Optimal Control](./HawkesOptimalControl/) |
+| **Energy asset optimisation** | [GB Battery Co-Optimisation](./CD_Battery_Optimisation/) |
 | **Electricity-market forecasting** | [Forecasting v1](./Electricity_Price_Load_Forecasting_1/) · [Forecasting v2](./Electricity_Price_Load_Forecasting_2/) · [Forecasting v3](./Electricity_Price_Load_Forecasting_3/) |
-| **Portfolio research and machine learning** | [Big Levy Investments](./Big_Levy_Investments/) · [Customer Portfolio Recommendation](./CustomerPortfolioRecomendation/) · [Portfolio Replica](./BC3_PortfolioReplica/) · [Early Warning System](./BC4_EarlyWarningSystem/) |
+| **Portfolio research and machine learning** | [Big Levy Investments](./Big_Levy_Investments/) · [Client Segmentation](./BC1_SegmentingClients/) · [Estimating Needs](./BC2_EstimatingNeeds/) · [Customer Portfolio Recommendation](./CustomerPortfolioRecomendation/) · [Portfolio Replica](./BC3_PortfolioReplica/) · [Early Warning System](./BC4_EarlyWarningSystem/) |
 | **Fixed income, credit and risk** | [Curve Bootstrapping](./A2_Bootstrap/) · [Credit Derivatives](./A3_Credit_AS_CDS_FtD/) · [Market Risk](./A4_RiskManagment/) · [Risk Management 1](./Assignment1_RM/) · [Risk Management 2](./Assignment2_RM/) · [Credit-Risk Contest](./contest_2/) |
 | **Derivatives and structured products** | [European Option Pricing](./A1_EU_OptionPricing/) · [Structured Products 5](./A5_StructuredProducts/) · [Structured Products 6](./A6_StructuredProducts/) · [Structured Products 7](./A7_StructuredProducts/) |
 
@@ -45,6 +46,23 @@ An event-driven research framework for automated market making on high-frequency
 - Evaluates spread capture, adverse selection, drawdowns, inventory exposure, empirical coverage, pinball loss and directional accuracy.
 
 `Python` `pandas` `NumPy` `SciPy` `scikit-learn` `Hawkes processes` `HJB control` `LOB replay`
+
+---
+
+## Energy asset optimisation
+
+### [GB Battery Co-Optimisation Research Backend](./CD_Battery_Optimisation/)
+
+A Python research and decision-support backend for half-hourly battery dispatch decisions in Great Britain's power market. It combines Elexon/NESO market-data adapters, forecast inputs, physical battery constraints, scenario-based optimisation and point-in-time backtesting.
+
+- Models state of charge, charge/discharge limits, efficiency, degradation and reserve headroom using Pyomo/HiGHS.
+- Includes deterministic and stochastic optimisation with a CVaR risk penalty.
+- Provides FastAPI endpoints, command-line workflows and a documented test suite for optimisation and replay.
+- Uses synthetic examples and explicitly modelled execution assumptions. Reported sample P&L is illustrative, **not live trading performance**.
+
+**Repository scope:** the Python backend is present on `main`, but the Next.js `frontend/` directory is **not included**. The existing Docker Compose configuration and frontend Makefile targets still reference it, so use the [backend-only instructions](./CD_Battery_Optimisation/README.md).
+
+`Python` `FastAPI` `Pyomo` `HiGHS` `Scenario optimisation` `CVaR` `Point-in-time replay`
 
 ---
 
@@ -79,6 +97,18 @@ The Johnson SU specification achieved the strongest saved probabilistic results,
 ---
 
 ## Portfolio research and financial machine learning
+
+### [Client Segmentation: Coursework Stage](./BC1_SegmentingClients/)
+
+Bank-client segmentation with clustering experiments, persona analysis, notebooks and supporting datasets. This is a coursework/development stage, not a separately deployed platform.
+
+`Python` `Clustering` `Client segmentation` `Personas`
+
+### [Estimating Customer Needs: Coursework Stage](./BC2_EstimatingNeeds/)
+
+A related modelling stage exploring customer investment needs, with notebooks, model experiments and Optuna tuning artefacts. It is not presented as an independent end-to-end application.
+
+`Python` `Machine learning` `Model tuning` `Investment needs`
 
 ### [Big Levy Investments](./Big_Levy_Investments/)
 
@@ -189,7 +219,7 @@ Prices structured payoffs under Normal Inverse Gaussian and Variance Gamma dynam
 - **Chronology before convenience:** time-series models use ordered validation rather than random splits when leakage would distort results.
 - **Baselines before complexity:** advanced models are compared with simpler statistical, analytical or rule-based alternatives.
 - **Diagnostics before headline performance:** returns and forecast scores are assessed together with risk, calibration and operational behaviour.
-- **Models as systems:** the strongest projects cover data ingestion, modelling, evaluation, visualisation and deployment rather than isolated notebooks.
+- **Models as systems:** selected projects connect data ingestion, modelling and evaluation with reusable software interfaces; implementation scope varies by project.
 - **Reproducibility:** reusable modules, configuration files and documented workflows are preferred over one-off analysis.
 
 ## Technical stack
@@ -197,13 +227,13 @@ Prices structured payoffs under Normal Inverse Gaussian and Variance Gamma dynam
 **Programming:** Python, C++, MATLAB  
 **Data and modelling:** pandas, NumPy, SciPy, scikit-learn, TensorFlow, Keras, TensorFlow Probability, statsmodels  
 **Finance:** market microstructure, backtesting, stochastic control, time-series modelling, Monte Carlo, fixed income, portfolio analytics, derivatives pricing  
-**Development:** Git, Jupyter, Flask, Streamlit
+**Development:** Git, Jupyter, Flask, FastAPI, Pyomo, HiGHS, Streamlit
 
 ---
 
 ## Authorship and repository structure
 
-Several projects were developed in academic teams. The relevant project files identify collaborators where applicable. Iterative folders and archived development trees are explicitly labelled above to avoid presenting duplicate versions as independent work.
+Several projects were developed in academic teams. The relevant project files identify collaborators where applicable. Iterative folders, coursework stages and archived development trees are labelled above to avoid presenting duplicate versions as independent work. The GB battery project is research/paper-trading only: it does not place orders or operate a physical asset.
 
 ## Contact
 
