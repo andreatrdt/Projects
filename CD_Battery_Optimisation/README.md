@@ -1,9 +1,8 @@
-# GB Battery Co-Optimisation Terminal
+# GB Battery Co-Optimisation (Research Backend)
 
-A research & decision-support platform showing how a battery trader in **Great Britain**
-could combine public market data, forecasts, balancing data and constrained optimisation
-to decide how much a battery should **charge, discharge or keep available** during each
-half-hourly **Settlement Period**.
+A Python research and decision-support backend exploring how a battery trader in **Great Britain** could combine public market data, forecasts, balancing data and constrained optimisation to determine when a battery should **charge, discharge or retain capacity** during half-hourly **Settlement Periods**.
+
+**Current checkout:** The Python 3.12 backend, API, CLI, tests and documentation are committed. A Next.js `frontend/` directory is **not present in this branch**. The included `docker-compose.yml` and `make install-frontend` / `make run-frontend` targets still reference that missing directory, so the old full-stack commands **do not work as written**. Use the backend-only setup below.
 
 > **Disclaimer.** This is a research and decision-support project (built for a CV /
 > portfolio). It is **not** a live trading or asset-control system. It submits **no**
@@ -28,52 +27,38 @@ half-hourly **Settlement Period**.
 - **Rigorous, chronological** time-series forecasting (no leakage, quantile bands, vintages)
 - **Constrained optimisation** in Pyomo solved with the open-source HiGHS solver
 - **Scenario & stochastic** optimisation with a CVaR risk penalty
-- A **trader-focused** web interface that explains *why* each action was chosen
+- **FastAPI routes and CLI tools** for inspecting market snapshots, optimisation and replay outputs (no web frontend is included in this branch)
 
-### Replay & Live Trading (the centrepiece)
+### Historical replay and paper-trading logic
 
-The **Replay & Live** page answers: *at every historical or live decision timestamp,
-what information was available, what did the model forecast, what action did it
-choose, and how did that decision perform once the actual outcome became known?*
+The backend replay engine and API model the sequence of trading decisions at historical or current timestamps: which inputs were available, which prices were forecast, what actions the optimiser selected and how completed settlement periods performed.
 
-- **Historical Replay** steps through a completed day chronologically; each decision
-  gate sees only records with `published_at ≤ as_of` (MID availability is
-  reconstructed as period end + 10 min and flagged as such).
-- **Live Paper Trading** applies the same loop to today: settled paper P&L for
-  completed periods, forecast-only for the future — future actuals are null by
-  construction. No orders are submitted anywhere.
-- **Perfect Foresight** optimises on the realised path and is labelled
-  *"not a tradable strategy"* — it exists only as an upper bound.
+- **Historical replay** processes completed periods chronologically, restricting inputs to `published_at <= as_of` at each decision gate. MID publication time is reconstructed as period end plus 10 minutes and flagged accordingly.
+- **Live paper-trading mode** is simulation logic, **not market connectivity**. Completed periods may have paper P&L; future realised outcomes are withheld. No orders are submitted.
+- **Perfect foresight** uses realised future data only as a clearly labelled **non-tradable upper bound**.
 
-The credible headline P&L is **wholesale-only** (realised wholesale P&L −
-degradation); reserve/BM revenue elsewhere in the app is labelled
-*experimental / assumption-based*. Execution is assumed at the MID reference price —
-no spread, liquidity, partial fills or market impact are modelled. See
-[docs/replay_methodology.md](docs/replay_methodology.md).
+The primary replay P&L measure is **wholesale-only** (modelled wholesale P&L less degradation). Reserve and Balancing Mechanism revenue estimates are **experimental / assumption-based**. Execution is assumed at the MID reference price, without modelling spreads, depth, partial fills or market impact. See [docs/replay_methodology.md](docs/replay_methodology.md).
 
 ## Architecture
 
-```
- External APIs            Raw data layer         Validation /            Feature store
- (Elexon, NESO)   ─────▶  (typed adapters,  ───▶ normalisation    ───▶  (leakage-safe
-   + CSV upload           raw payloads,           (Pandera schemas,       features)
-   + synthetic            lineage, cache)         Europe/London tz)          │
-                                                                             ▼
-   Web dashboard   ◀────  FastAPI      ◀────  Optimiser (Pyomo/HiGHS)  ◀── Forecasts &
-   (Next.js, TS,          (REST API)          deterministic / stochastic    scenarios
-    Recharts,                                 / CVaR + rolling horizon
-    TanStack Table)                                    ▲
-                                                       ├── Replay engine (PIT store:
-                                                       │   published_at ≤ as_of,
-                                                       │   forecast vintages, rolling
-                                                       │   execute-one-period loop,
-                                                       │   leakage audit, live paper)
-                                                       └── Backtester (benchmarks,
-                                                           perfect-foresight bound,
-                                                           leakage audit)
+```text
+Elexon / NESO public data, CSV, synthetic inputs
+                      |
+             validation / lineage
+                      |
+              market snapshots
+                      |
+           forecasts and scenarios
+                      |
+         Pyomo / HiGHS optimiser
+            (deterministic / CVaR)
+                      |
+       backtesting / point-in-time replay
+                      |
+          Python CLI and FastAPI routes
 ```
 
-See [docs/architecture.md](docs/architecture.md) for detail.
+See [docs/architecture.md](docs/architecture.md) for further design details. Some historic diagrams describe a frontend that is not committed in this branch.
 
 ## Repository layout
 
@@ -94,43 +79,47 @@ backend/            Python 3.12 package `gb_battery` + tests
     demo/               Synthetic scenarios + frozen public-data sample
     data_samples/       Frozen synthetic Parquet (offline demo)
   tests/                pytest suite (98 tests)
-frontend/           Next.js + TypeScript + Tailwind + Recharts + TanStack Table
 docs/               Architecture, data sources, methodology, model, backtesting, limitations
+Makefile            Backend development targets; frontend targets require missing files
+docker-compose.yml  Contains a missing frontend build context (not runnable as-is)
+# frontend/         NOT INCLUDED in this branch
 ```
 
-## Quick start
+## Quick start (backend only)
 
-### Option A — Docker (one command)
+Requires **Python 3.12+**. Run these commands from `CD_Battery_Optimisation/`.
+
+### Local Python setup (macOS / Linux / WSL)
 
 ```bash
-docker compose up --build
-# Frontend: http://localhost:3000   API: http://localhost:8000/docs
+python3.12 -m venv .venv
+. .venv/bin/activate
+python -m pip install -e "backend[dev]"
+
+# Synthetic/offline research examples
+python -m gb_battery.cli optimise-demo
+python -m gb_battery.cli backtest --days 21
+python -m gb_battery.cli ingest-demo --offline
+
+# Start FastAPI and open http://localhost:8000/docs
+python -m uvicorn gb_battery.api.main:app --port 8000
 ```
 
-### Option B — local (Python + Node)
+On Windows PowerShell, create the virtual environment with `py -3.12 -m venv .venv` and replace `python` above with `.venv\\Scripts\\python`.
+
+The Makefile also has working-backend targets `make install`, `make test`, `make run`, `make lint` and `make typecheck`. Note that `make ingest-demo` does **not** explicitly enable offline mode, so use `ingest-demo --offline` if network-free execution matters.
+
+### Docker backend image only
 
 ```bash
-# 1. Backend
-make install            # creates .venv and installs backend[dev]
-make ingest-demo        # builds the offline demo snapshot (no network needed)
-make test               # run the 98-test suite
-make run                # FastAPI on http://localhost:8000  (add GBB_OFFLINE=1 for offline)
-
-# 2. Frontend (separate terminal)
-make install-frontend
-make run-frontend       # Next.js on http://localhost:3000
+docker build -f backend/Dockerfile -t gb-battery-api .
+docker run --rm -p 8000:8000 gb-battery-api
+# API docs: http://localhost:8000/docs
 ```
 
-On Windows without `make`, run the underlying commands in [docs/deployment.md](docs/deployment.md).
+**Do not run `docker compose up --build` with the current checkout:** its frontend service references a missing `frontend/Dockerfile`. The `make install-frontend` and `make run-frontend` targets have the same unresolved dependency. A documentation change cannot restore missing source code.
 
-### Try it without the network
-
-Everything runs **offline** using the frozen synthetic sample and demo scenarios:
-
-```bash
-GBB_OFFLINE=1 make run                          # backend serves synthetic/demo data
-python -m gb_battery.cli backtest --days 21     # rolling backtest, prints a summary
-```
+See [docs/deployment.md](docs/deployment.md) for backend-only Windows and container instructions.
 
 ## Data sources
 
@@ -184,19 +173,15 @@ period. All 48 decisions passed the leakage audit.
 
 ## Testing
 
+With the editable development dependencies installed from the repository root:
+
 ```bash
-make test        # pytest: settlement/DST, constraints, the 6 deterministic cases,
-                 # economics, forecasting, backtest ordering, scenario/stochastic, API,
-                 # and the replay suite (PIT filtering, leakage rejection, SoC carry,
-                 # first-action-only execution, 46/48/50-SP days, reproducibility,
-                 # live-mode null future actuals, a hand-verifiable 3-period case)
-make lint        # ruff
-make typecheck   # mypy (backend)
-cd frontend && npm run build   # Next.js production build + type-check
+python -m pytest backend/tests -q
+python -m ruff check backend/gb_battery backend/tests
+python -m mypy backend/gb_battery
 ```
 
-The suite includes the six named deterministic acceptance cases (negative-price charging,
-capacity preservation, service value preservation, degradation-aware cycling, terminal SoC).
+The suite covers settlement/DST, battery constraints, deterministic acceptance cases, economics, forecasting, backtesting, scenarios, API endpoints and point-in-time replay. **Run the commands above to confirm the current pass count; updating documentation does not constitute executing tests.**
 
 ## Data limitations
 
@@ -206,7 +191,7 @@ capacity preservation, service value preservation, degradation-aware cycling, te
 - Reserve constraints are **conservative simplifications** of real DC/DM/DR & Balancing Reserve rules.
 - BM acceptance modelling is **exploratory**; the production optimiser uses user/historical
   service-value assumptions and labels every estimate.
-- Synthetic/estimated inputs are for demonstration and **clearly distinguished** from observed data in the UI.
+- Synthetic/estimated inputs are for demonstration and must be **distinguished from observed market inputs** when interpreting API, CLI and replay outputs.
 
 See [docs/limitations.md](docs/limitations.md).
 
