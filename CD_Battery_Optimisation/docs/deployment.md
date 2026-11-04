@@ -1,49 +1,78 @@
-# Deployment & local development
+# Deployment and local development (backend only)
 
-## Docker (one command)
+This branch contains the **Python 3.12+ backend**, CLI, FastAPI application and test suite.
+It does **not** contain the `frontend/` directory described in older documentation.
+
+**Known issue:** `docker-compose.yml` references `frontend/Dockerfile`, and the Makefile's
+`install-frontend` and `run-frontend` targets refer to `frontend/`. These full-stack
+commands **cannot run** in the current checkout. Use the backend-only commands below.
+
+## Local: Linux / macOS / WSL
+
+From `CD_Battery_Optimisation/`:
 
 ```bash
-docker compose up --build
-# Frontend: http://localhost:3000    API docs: http://localhost:8000/docs
+python3.12 -m venv .venv
+. .venv/bin/activate
+python -m pip install -e "backend[dev]"
+
+# Synthetic/offline research examples
+python -m gb_battery.cli optimise-demo
+python -m gb_battery.cli backtest --days 21
+python -m gb_battery.cli ingest-demo --offline
+
+# FastAPI documentation at http://localhost:8000/docs
+python -m uvicorn gb_battery.api.main:app --port 8000
 ```
 
-## Local, with make (POSIX shells / Git Bash)
+## Local: Windows PowerShell
 
-```bash
-make install            # python -m venv .venv && pip install -e "backend[dev]"
-make test               # backend pytest suite
-make run                # uvicorn on :8000
-make install-frontend   # npm install
-make run-frontend       # next dev on :3000
-```
-
-## Local, without make (Windows PowerShell)
+From `CD_Battery_Optimisation/`:
 
 ```powershell
-python -m venv .venv
+py -3.12 -m venv .venv
 .venv\Scripts\python -m pip install -e "backend[dev]"
 
-# Backend (from the repo root)
-.venv\Scripts\python -m uvicorn gb_battery.api.main:app --app-dir backend --port 8000
-
-# Frontend (separate terminal)
-cd frontend
-npm install
-npm run dev   # http://localhost:3000 (proxies /api/* to :8000)
+.venv\Scripts\python -m gb_battery.cli optimise-demo
+.venv\Scripts\python -m gb_battery.cli backtest --days 21
+.venv\Scripts\python -m gb_battery.cli ingest-demo --offline
+.venv\Scripts\python -m uvicorn gb_battery.api.main:app --port 8000
 ```
 
-## Offline mode
-
-Everything needed for a demo works without network access: choose the
-**Bundled sample** or **Synthetic** source in the UI (Replay & Live page), or set
-`GBB_OFFLINE=1` for the market-snapshot endpoints. The Elexon source requires
-outbound HTTPS to `data.elexon.co.uk`.
-
-## Checks
+## Docker: backend only
 
 ```bash
-make test         # pytest (98 tests)
-make lint         # ruff
-make typecheck    # mypy
-cd frontend && npx tsc --noEmit && npx next lint && npm run build
+docker build -f backend/Dockerfile -t gb-battery-api .
+docker run --rm -p 8000:8000 gb-battery-api
+# API docs: http://localhost:8000/docs
 ```
+
+The Docker commands above do not invoke the broken Compose frontend service.
+
+## Development checks
+
+After installing `backend[dev]`:
+
+```bash
+python -m pytest backend/tests -q
+python -m ruff check backend/gb_battery backend/tests
+python -m mypy backend/gb_battery
+```
+
+The corresponding backend Makefile targets are `make test`, `make lint`
+and `make typecheck`. The tests are not automatically run by this documentation
+update; execute these commands to verify the current results.
+
+## Data and reproducibility
+
+- `optimise-demo` and `backtest` use synthetic market inputs. Their P&L is illustrative, not live or achievable trading performance.
+- `ingest-demo --offline` uses the offline-capable data path; `make ingest-demo` alone does not explicitly set offline mode.
+- Live Elexon/NESO endpoints require network access. MID is a price reference, not evidence of executable liquidity.
+- The research system does **not** submit orders or control a physical battery.
+- See [replay methodology](replay_methodology.md), [data sources](data_sources.md) and [limitations](limitations.md).
+
+## Missing components
+
+A `frontend/` source tree, `frontend/Dockerfile` and a runnable full-stack
+Docker Compose setup are not present in this branch. Restoring full-stack instructions
+requires adding the frontend and validating its build and integration.
