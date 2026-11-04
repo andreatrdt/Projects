@@ -162,9 +162,9 @@ A credit-derivatives implementation covering risky-bond valuation, CDS-curve boo
 
 ### [Market Risk and Monte Carlo Analysis](./A4_RiskManagment/)
 
-A Python and MATLAB risk-management project using historical market data and simulation-based methods to study portfolio losses, dependence and risk measures.
+A Python risk-management project using historical equity-market data and simulation-based methods to estimate VaR and Expected Shortfall, evaluate portfolio risk and price a path-dependent derivative.
 
-`Python` `MATLAB` `Monte Carlo` `Market risk` `Portfolio losses` `Risk measures`
+`Python` `Monte Carlo` `Market risk` `VaR / Expected Shortfall` `Portfolio losses`
 
 ### [Risk Management Assignment 1](./Assignment1_RM/)
 
