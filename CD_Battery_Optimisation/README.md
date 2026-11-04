@@ -105,7 +105,7 @@ python -m gb_battery.cli ingest-demo --offline
 python -m uvicorn gb_battery.api.main:app --port 8000
 ```
 
-On Windows PowerShell, create the virtual environment with `py -3.12 -m venv .venv` and replace `python` above with `.venv\\Scripts\\python`.
+On Windows PowerShell, create the virtual environment with `py -3.12 -m venv .venv` and replace `python` above with `.venv\Scripts\python`.
 
 The Makefile also has working-backend targets `make install`, `make test`, `make run`, `make lint` and `make typecheck`. Note that `make ingest-demo` does **not** explicitly enable offline mode, so use `ingest-demo --offline` if network-free execution matters.
 
