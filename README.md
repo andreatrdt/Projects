@@ -17,11 +17,11 @@ Previously, I supported the **UniCredit Government Bonds Trading Desk**, develop
 
 ## Repository map
 
-This repository contains **21 top-level project folders**. Some are complete standalone projects; others are successive versions, coursework implementations or archived development trees. Every folder is listed below rather than presenting iterative copies as unrelated achievements.
+This repository contains **22 top-level project folders**. Some are complete standalone projects; others are successive versions, coursework implementations or archived development trees. Every folder is listed below rather than presenting iterative copies as unrelated achievements.
 
 | Area | Projects |
 |---|---|
-| **Algorithmic trading and microstructure** | [Hawkes Optimal Control](./HawkesOptimalControl/) |
+| **Algorithmic trading and microstructure** | [Hawkes Optimal Control](./HawkesOptimalControl/) · [Generalised Arbitrage Detection Engine](./arbitrage-engine/) |
 | **Energy asset optimisation** | [GB Battery Co-Optimisation](./CD_Battery_Optimisation/) |
 | **Electricity-market forecasting** | [Forecasting v1](./Electricity_Price_Load_Forecasting_1/) · [Forecasting v2](./Electricity_Price_Load_Forecasting_2/) · [Forecasting v3](./Electricity_Price_Load_Forecasting_3/) |
 | **Portfolio research and machine learning** | [Big Levy Investments](./Big_Levy_Investments/) · [Client Segmentation](./BC1_SegmentingClients/) · [Estimating Needs](./BC2_EstimatingNeeds/) · [Customer Portfolio Recommendation](./CustomerPortfolioRecomendation/) · [Portfolio Replica](./BC3_PortfolioReplica/) · [Early Warning System](./BC4_EarlyWarningSystem/) |
@@ -33,6 +33,21 @@ This repository contains **21 top-level project folders**. Some are complete sta
 # Complete project catalogue
 
 ## Algorithmic trading and market microstructure
+
+### [Generalised Arbitrage Detection Engine](./arbitrage-engine/)
+
+An event-driven quantitative research framework for detecting, evaluating and simulating multi-leg arbitrage across cryptocurrency spot markets using historical Binance top-of-book data.
+
+- Represents tradable asset conversions as a directed, weighted market graph using executable bid/ask prices, fees and available liquidity.
+- Uses Bellman–Ford to detect negative-weight cycles and bounded cycle enumeration to identify and rank competing multi-leg opportunities by potential net profit and capacity.
+- Replays quote updates chronologically, evaluates quote freshness and measures the persistence of detected opportunities.
+- Simulates sequential order execution under decision and leg latency, exchange order-size and notional constraints, trading fees, and limited displayed liquidity.
+- Optimises route selection and discrete position sizes using mixed-integer linear programming subject to available capital and shared liquidity constraints.
+- Runs a stateful portfolio backtest that tracks reserved capital, competing routes, residual inventory and marked-to-market equity.
+
+**Repository scope:** the [main research notebook](./arbitrage-engine/main_engine.ipynb) and reusable Python modules are included. Raw market data is excluded; the data loader retrieves historical samples from Tardis. Results are historical simulations using top-of-book liquidity assumptions, **not live trading performance**.
+
+`Python` `pandas` `NumPy` `NetworkX` `SciPy` `Bellman–Ford` `Graph theory` `MILP` `Event-driven backtesting`
 
 ### [Hawkes-Driven Market Making and Price Forecasting](./HawkesOptimalControl/)
 
